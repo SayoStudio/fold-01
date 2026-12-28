@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>折光 01 · 折叠阅读灯</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#23261f;--paper:#f5f4ed;--line:#cacbc0;--accent:#d14415;--muted:#60645a;--mono:Consolas,"Courier New",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a,input{font:inherit;color:inherit;cursor:pointer}button,a{touch-action:manipulation}button{background:none;border:0;padding:0}a{text-decoration:none}
+:focus-visible{outline:3px solid #006e74;outline-offset:4px}
+.wrap{width:min(90%,1370px);margin:auto}
+header,.brand,nav,.share,.eyebrow,.controls,.readout,.row,.meta,.controls label,.titleline{display:flex;align-items:center}
+header{justify-content:space-between;height:80px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;letter-spacing:-.055em;font-weight:900;gap:9px}.brand svg{width:34px}
+nav{font-size:14px;gap:32px}nav a:hover,footer a:hover{color:var(--accent)}
+.share{gap:8px;border:1px solid #83857c;border-radius:32px;padding:9px 17px;font-size:13px}
+.share:hover,.angles button:hover{background:#e2e3d8}
+#fallback{max-width:100%;width:100%;padding:10px;font-size:14px}
+.hero{display:grid;grid-template-columns:35% 65%;position:relative;isolation:isolate;align-items:center;min-height:550px;padding:26px 0}
+.intro{position:relative;z-index:2;padding:20px 0 12px}
+.eyebrow,.meta,.label{font:600 12px/1.5 var(--mono);letter-spacing:.1em}
+.eyebrow{gap:10px;color:#50554a}.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#f05224}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(70px,7.8vw,118px);letter-spacing:-.085em;line-height:1.15;margin:20px 0 14px;font-weight:600;white-space:nowrap}
+h1 span{font:normal 1.03em/1 Arial,sans-serif;letter-spacing:-.085em}
+.intro h2{font-size:clamp(21px,2.05vw,33px);letter-spacing:-.055em;font-weight:500}
+.copy{max-width:21em;color:var(--muted);font-size:15px;margin-top:18px;line-height:1.9}
+.finish{margin-top:42px}.row{gap:12px;flex-wrap:wrap}
+.finish .row{margin-top:12px}.finish .label{font-family:inherit;font-size:13px;letter-spacing:.04em}
+.swatch{display:grid;place-items:center;width:40px;height:40px;border:1px solid transparent;border-radius:50%}
+.swatch[aria-pressed=true]{border-color:var(--ink)}
+.swatch:before{content:"";display:block;width:30px;height:30px;border-radius:50%;background:var(--sample);box-shadow:inset 0 0 0 1px #0001}
+.jump{display:inline-flex;align-items:center;gap:28px;background:var(--ink);color:white;font-size:14px;border-radius:30px;padding:13px 24px;margin-top:32px}.jump:hover{background:#45483c}
+.stage{position:relative;min-width:0;margin:0 -3% 0 -1%}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 51% 57%,#e3e3d9 5%,transparent 70%);z-index:-2}
+.stage:after{content:"";position:absolute;inset:74% -3% 0 0;background:linear-gradient(180deg,#d6d6cc73,transparent);mask-image:linear-gradient(90deg,transparent,#000 19%,#000 85%,transparent);z-index:-1}
+#scene{display:block;width:100%;touch-action:none;cursor:grab;user-select:none}
+#scene:active{cursor:grabbing}
+.meta{position:absolute;top:5%;right:5%;color:var(--muted);font-size:11px;gap:12px;pointer-events:none}
+.meta:before{content:"";width:24px;height:1px;background:currentColor}
+.hint{position:absolute;top:11%;right:5%;font-size:12px;display:flex;align-items:center;gap:6px;pointer-events:none;color:#545748}
+.controls{justify-content:space-between;gap:4%;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.slide{width:39%}.controls label{justify-content:space-between;font-weight:600}
+#angleVal{font:normal 32px var(--mono);color:var(--accent);letter-spacing:-.07em}
+input[type=range]{touch-action:pan-y;display:block;width:100%;margin:8px 0;height:22px;accent-color:#d74c1a}
+.angles{display:flex;justify-content:space-between;margin-top:4px}
+.angles button{font:14px var(--mono);min-height:36px;padding:6px 12px;border:1px solid #c1c3b8;border-radius:40px}
+.angles button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.readout{width:57%;justify-content:space-between}
+.stat{display:grid;gap:9px;flex:1;padding-left:6%;border-left:1px solid var(--line);font-size:14px;color:var(--muted)}
+.stat strong{font:normal clamp(29px,3.6vw,54px)/1.05 Arial,sans-serif;letter-spacing:-.06em;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat small{font:13px var(--mono);letter-spacing:0}
+#compare{padding:86px 0 48px;scroll-margin-top:12px}
+.titleline{justify-content:space-between;align-items:end;margin:12px 0 28px;gap:12px}
+.titleline h2{font-size:clamp(28px,3.4vw,52px);line-height:1.25;font-weight:500;letter-spacing:-.055em}
+.note{font-size:14px;color:var(--muted);max-width:29em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{border-radius:12px;background:#eaeae1;padding:24px;border:1px solid transparent;display:flex;flex-direction:column;gap:12px}
+.card.active{border-color:#dd4c1c}.card h3{display:flex;align-items:center;justify-content:space-between;font-weight:500;font-size:19px}.card h3 em{font:normal 26px var(--mono);color:var(--accent)}
+.card svg{display:block;width:100%;max-height:210px}
+.card dl{margin:0}.card dl div{border-top:1px solid #d1d2c8;display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:14px;color:var(--muted)}
+.card dd{margin:0;color:var(--ink);font:16px var(--mono)}
+.card button{margin-top:auto;padding:12px;border-radius:40px;border:1px solid #919488;font-size:14px}
+.card button:hover,.card.active button{background:var(--ink);color:white;border-color:var(--ink)}
+details{margin:0 0 64px;border-block:1px solid var(--line);font-size:14px}
+summary{cursor:pointer;padding:20px 0;font-weight:600}
+details p{max-width:62em;margin:0 0 20px;color:var(--muted)}
+footer{background:var(--ink);color:var(--paper)}footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:30px 0;font-size:13px}
+footer b{font-size:16px;letter-spacing:.06em}
+#toast{position:fixed;inset:auto 50% 28px auto;transform:translateX(50%);background:var(--ink);color:white;border-radius:20px;padding:10px 20px;z-index:3;font-size:14px;white-space:nowrap}
+#toast:empty{display:none}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.card,button,.jump{transition:background-color .2s,border-color .2s}#dragRing{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{stroke-width:3;opacity:.48}}}
+@media(max-width:960px){.wrap{width:91%}.hero{min-height:480px}.finish{margin-top:25px}.jump{margin-top:20px}.copy{font-size:14px}.card{padding:18px}.titleline{display:grid}.stat{padding-left:4%}.angles button{padding:5px 9px}.hint{display:none}.meta{font-size:10px}.readout{width:55%}.slide{width:41%}}
+@media(max-width:760px){
+header{height:62px}.brand{font-size:18px}.brand svg{width:28px}nav{gap:16px;font-size:13px}nav a:first-child{display:none}.share{padding:7px 11px;font-size:12px}
+.hero{display:block;padding:0;min-height:0}.intro{padding:26px 0 0}.eyebrow{font-size:10px;gap:7px}
+h1{font-size:clamp(52px,13vw,78px);margin:10px 0 6px}.intro h2{font-size:20px}.copy{max-width:none;font-size:13px;margin-top:9px;line-height:1.7}
+.finish{position:absolute;top:48px;right:1px;margin:0}.finish .row{margin-top:4px;gap:5px}.finish .label{font-size:12px;text-align:right;display:block}.swatch{width:33px;height:33px}.swatch:before{width:25px;height:25px}
+.jump{display:none}.stage{margin:10px -3% 0}.stage:after{right:0}.meta{font-size:9px;right:4%}.hint{display:none}
+.controls{display:grid;gap:20px;padding:12px 0 21px}.slide,.readout{width:100%}.controls{grid-template-columns:100%}
+.controls label{font-size:14px}#angleVal{font-size:25px}.angles button{padding:8px 14px;min-height:40px}
+.stat{font-size:12px;padding-left:5%;gap:7px}.stat:first-child{padding:0;border:0}.stat strong{font-size:clamp(26px,7vw,36px)}.stat small{font-size:11px}
+#compare{padding:44px 0 24px}.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:41% 1fr;align-items:center;gap:12px}.card svg{width:100%}.card h3,.card button{grid-column:1/-1}.card dl div{font-size:12px}.card dd{font-size:13px}
+.titleline{margin:10px 0 19px}.note{font-size:13px}details{margin-bottom:32px}footer .wrap{font-size:12px}footer span{order:3;width:100%}
+}
+@media(max-width:360px){nav{gap:9px}.finish{position:static;display:flex;align-items:center;justify-content:space-between;margin-top:10px}.finish .row{margin:0}.card{padding:12px;grid-template-columns:35% 1fr}.angles button{padding:7px 11px}}
+.desk{background:#222820;color:#f6f6ea;display:grid;grid-template-columns:38% minmax(0,1fr);gap:6%;padding:40px 4%;margin-top:42px;border-radius:14px}
+.desk h2{font-size:26px;letter-spacing:-.04em;font-weight:500;margin:10px 0}
+.desk p,.desk .eyebrow{color:#c6cbbd;font-size:13px}.desk p{max-width:30em;line-height:1.8}
+.desk label,.verdict,.axis{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.desk label{font-size:14px}.desk output{font:22px var(--mono)}.bar{margin-top:20px;position:relative;height:22px;background:#474f44;border-radius:2px}
+#reach{position:absolute;height:100%;background:#687065;border-radius:2px}
+#lightBand{height:60%;top:20%;position:absolute;background:#ffe590;border-radius:6px}
+#edge{position:absolute;top:-5px;bottom:-5px;background:#fff;width:2px}
+.axis{color:#c6cbbd;font:12px var(--mono);margin:10px 0 15px}
+.verdict{font-size:14px;flex-wrap:wrap}.verdict b{font-weight:500;color:#ffdf8c}
+#adjust{padding:8px 14px;border:1px solid #8a9282;border-radius:40px;font-size:13px}
+#adjust:hover{background:#424a3e}.desk input{accent-color:#ff8049}
+.desk :focus-visible{outline-color:white}
+@media(max-width:760px){.desk{grid-template-columns:1fr;gap:18px;padding:24px 20px;margin-top:26px}.desk h2{font-size:22px}.desk p{max-width:none}.verdict{font-size:13px}.desk output{font-size:18px}}
+</style></head>
+<body id="top">
+<div class="wrap">
+<header><a class="brand" href="#top" id="home" aria-label="折光，回到页首"><svg viewBox="0 0 40 32" aria-hidden="true"><path fill="#ee5423" d="M0 30 14 2h10L10 30zm15 0L29 2h10L25 30z"/></svg>FOLD</a>
+<nav><a href="#controls" data-go="controls">调节灯臂</a><a href="#compare" data-go="compare">参数对照</a><button class="share" id="share"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 6l2-2a4.24 4.24 0 0 1 6 6l-2 2M12 14l-2 2a4.24 4.24 0 0 1-6-6l2-2M7 13l6-6"/></svg>复制配置</button></nav></header>
+<input hidden readonly id="fallback" aria-label="配置片段，复制后加在同一页面地址末尾">
+<main><section class="hero" aria-label="折光 01 互动演示">
+<div class="intro"><div class="eyebrow">READING LIGHT　/　折叠阅读灯</div>
+<h1>折光 <span>01</span></h1>
+<h2>让光落在手边。</h2>
+<p class="copy">翻一页书，或摊开一整张图纸。拖动灯臂上的橙色圆环，看看光会落在哪里。</p>
+<div class="finish"><span class="label">表面处理 · <b id="finishName">石墨黑</b></span>
+<div class="row" role="group" aria-label="灯体配色">
+<button class="swatch" data-finish="graphite" style="--sample:#343532" aria-label="石墨黑"></button>
+<button class="swatch" data-finish="sage" style="--sample:#8a917b" aria-label="灰橄榄"></button>
+<button class="swatch" data-finish="clay" style="--sample:#bd5939" aria-label="赤陶红"></button>
+</div></div>
+<a class="jump" data-go="compare" href="#compare">对照三种角度 <span aria-hidden="true">↓</span></a>
+</div>
+<figure class="stage"><figcaption class="meta">01　/　SIDE VIEW</figcaption>
+<svg id="scene" viewBox="0 0 740 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="折光 01 侧视部件与光斑示意">
+<defs>
+  <linearGradient id="bar" x2="0" y2="1">
+    <stop stop-color="var(--rim,#565754)"/><stop offset=".08" stop-color="var(--shine,#92938b)"/>
+    <stop offset=".25" stop-color="var(--tone,#50514d)"/><stop offset=".63" stop-color="var(--body,#30312f)"/>
+    <stop offset=".92" stop-color="var(--dark,#141514)"/><stop offset="1" stop-color="var(--tone,#50514d)"/>
+  </linearGradient>
+  <linearGradient id="axle">
+    <stop stop-color="var(--dark,#141514)"/><stop offset=".17" stop-color="var(--tone,#50514d)"/>
+    <stop offset=".34" stop-color="var(--rim,#565754)"/><stop offset=".57" stop-color="var(--body,#30312f)"/>
+    <stop offset=".94" stop-color="var(--dark,#141514)"/><stop offset="1" stop-color="var(--tone,#50514d)"/>
+  </linearGradient>
+  <linearGradient id="cap" x2=".3" y2="1">
+    <stop stop-color="var(--shine,#92938b)"/><stop offset=".4" stop-color="var(--rim,#565754)"/><stop offset="1" stop-color="var(--body,#30312f)"/>
+  </linearGradient>
+  <radialGradient id="pin" cx=".28" cy=".25" r=".76">
+    <stop stop-color="var(--rim,#565754)"/><stop offset=".68" stop-color="var(--body,#30312f)"/><stop offset="1" stop-color="var(--dark,#141514)"/>
+  </radialGradient>
+  <linearGradient id="light" x2="0" y2="1"><stop stop-color="#fffde1" stop-opacity=".97"/><stop offset=".36" stop-color="#fff7c3" stop-opacity=".47"/><stop offset=".88" stop-color="#ffedac" stop-opacity=".23"/><stop offset="1" stop-color="#fffbd8" stop-opacity=".85"/></linearGradient>
+  <radialGradient id="pool"><stop stop-color="#fffef1"/><stop offset=".56" stop-color="#fff6c2" stop-opacity=".9"/><stop offset="1" stop-color="#ffed9d" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shade"><stop stop-color="#353026" stop-opacity=".51"/><stop offset="1" stop-color="#46402f" stop-opacity="0"/></radialGradient>
+  <filter id="soft" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="glare" x="-40%" y="-800%" width="180%" height="1700%"><feGaussianBlur stdDeviation="5"/></filter>
+  <g id="bearing">
+    <circle r="24" fill="url(#bar)"/><circle cy="1" r="22.5" fill="url(#pin)" stroke="var(--dark,#141514)" stroke-width=".9"/>
+    <circle r="15.5" fill="none" stroke="var(--shine,#92938b)" stroke-opacity=".35"/>
+    <circle r="8" fill="#20221e"/><circle r="6.4" fill="#ff5b27"/><circle r="3" fill="#c63d0b"/>
+  </g>
+</defs>
+<g id="guide" fill="none" stroke="#57584b">
+  <path d="M185 68 A320 320 0 0 1 505 388 H185 V68" stroke-dasharray="3 6" opacity=".45"/>
+  <g id="ticks" opacity=".64"/>
+</g>
+<g id="illumination">
+  <path id="cone" d="M361 125 H521 L631 516 H251Z" fill="url(#light)" filter="url(#soft)"/>
+  <ellipse id="poolShape" cx="441" cy="516" rx="190" ry="31" fill="url(#pool)"/>
+</g>
+<ellipse cx="143" cy="519" rx="139" ry="24" fill="url(#shade)"/>
+<ellipse cx="184" cy="519" rx="78" ry="13" fill="url(#shade)"/>
+<g id="foot">
+  <path d="M113 500v12a72 10 0 0 0 144 0v-12Z" fill="url(#axle)"/>
+  <ellipse cx="185" cy="500" rx="72" ry="10" fill="url(#cap)" stroke="var(--rim,#565754)"/>
+  <ellipse cx="225" cy="501" rx="7.8" ry="2.1" fill="var(--dark,#141514)"/>
+  <ellipse cx="225" cy="500" rx="7.3" ry="1.7" fill="var(--tone,#50514d)"/>
+  <ellipse cx="238" cy="501" rx="2" ry=".9" fill="#ff6222"/>
+  <ellipse cx="185" cy="499" rx="20" ry="4" fill="url(#shade)"/>
+  <path d="M173 388H197V499Q185 502 173 499Z" fill="url(#axle)"/>
+  <path d="M173 489q12 2 24 0" stroke="var(--dark,#141514)" fill="none"/>
+</g>
+<g id="arm" transform="translate(185 388) rotate(-60)">
+  <rect width="320" height="24" y="-12" fill="url(#bar)" rx="4"/>
+  <rect width="265" height="3" x="26" y="2" rx="1.5" fill="var(--dark,#141514)" opacity=".7"/>
+  <path d="M27 5H290" stroke="var(--shine,#92938b)" opacity=".38"/>
+  <path d="M35 -12V12M282 -12V12" stroke="var(--dark,#141514)" opacity=".72"/>
+  <text x="50" y="-.5" font-family="Arial,sans-serif" font-size="7" letter-spacing="2" fill="#faf6e7">FOLD / 01</text>
+</g>
+<use href="#bearing" x="185" y="388"/>
+<g id="head" transform="translate(345 110.872)">
+  <rect x="16" y="11" width="160" height="6" rx="3" fill="#fffad5" filter="url(#glare)"/>
+  <rect x="16" y="10" width="160" height="6" rx="3" fill="#fffef4"/>
+  <rect x="-12" y="-13" width="201" height="26" rx="12" fill="url(#bar)"/>
+  <path d="M30 11H173" stroke="#ffb548" stroke-width="1.2"/>
+  <path d="M172 -13V13" stroke="var(--dark,#141514)"/>
+  <g stroke="var(--dark,#141514)" stroke-width="2"><path d="M136 -6v9m5 -9v9m5 -9v9m5 -9v9m5 -9v9"/></g>
+  <use href="#bearing" transform="scale(.84)"/>
+  <circle id="dragRing" r="29" stroke="#eb5024" stroke-width="1.8" stroke-dasharray="3 4" fill="transparent"/>
+</g>
+<path id="measure" d="M185 427H345M185 420V434M345 420V434" stroke="#ba4319" fill="none" stroke-width="1.4"/>
+<text id="dist" x="358" y="434" font-size="20" font-weight="bold" font-family="monospace" fill="#9b3817">20.0 cm</text>
+</svg>
+
+<div class="hint">拖动灯头 ↗</div></figure>
+</section>
+<section class="controls" id="controls" aria-label="实时参数">
+<div class="slide"><label for="angle">灯臂角度 <output id="angleVal" for="angle">60°</output></label>
+<input id="angle" type="range" min="0" max="90" step="1" value="60" aria-describedby="how">
+<div class="angles" role="group" aria-label="角度预设"><button data-a="0">0°</button><button data-a="30">30°</button><button data-a="45">45°</button><button data-a="60">60°</button><button data-a="90">90°</button></div></div>
+<div class="readout" aria-live="polite" aria-atomic="true">
+<div class="stat">灯臂水平投影<strong><span id="projection"></span> <small>cm</small></strong></div>
+<div class="stat">光源离桌高度<strong><span id="height"></span> <small>cm</small></strong></div>
+<div class="stat">示意光斑宽度<strong><span id="width"></span> <small>cm</small></strong></div>
+</div></section>
+<section class="desk" aria-label="桌边试算">
+<div><div class="eyebrow">02　/　DESK FIT</div><h2>光会越过桌边吗？</h2><p>量一下从底座中心向右到桌边的距离。白线标出桌边，黄条代表右侧光斑。这里只比较右侧边界，未计左侧遮挡。</p></div>
+<div><label for="desk">右侧可用距离 <output id="deskVal" for="desk"></output></label>
+<input type="range" min="36" max="88" id="desk" value="50" step="1">
+<div aria-hidden="true"><div class="bar"><div id="reach"></div><div id="lightBand"></div><div id="edge"></div></div>
+<div class="axis"><span>0</span><span>30</span><span>60</span><span>90 cm</span></div></div>
+<div class="verdict"><b role="status" id="result"></b><button id="adjust" hidden></button></div>
+</div></section>
+<section id="compare">
+<div class="eyebrow">03　/　COMPARISON</div>
+<div class="titleline"><h2>从近读到铺开。</h2><p class="note">底座直径始终为 18 cm。抬起灯臂，灯头向底座靠近，桌面上的光斑随之铺开。三幅侧视图采用相同比例。</p></div>
+<div class="cards"></div>
+</section>
+<details><summary>尺寸、光斑模型与操作说明</summary>
+<p>灯臂长 40 cm，从水平向右起算角度 θ。铰链离桌 16 cm，灯头联动保持水平，发光面低于末端转轴 2 cm。灯臂投影 P = 40 cos θ，光源高度 H = 14 + 40 sin θ。灯头发光段长 20 cm，中心位于末端转轴右侧 12 cm。</p>
+<p>光束每下降 1 cm，两侧各扩展 0.28 cm。示意光斑宽度 W = 20 + 0.56 H，中心位于底座中心右侧 P + 12 cm。右缘距离 R = P + 12 + W / 2。若光斑越界，页面会找出距离当前角度最近、且 R 不超过设定值的整数角度，同距选较小角度。若所有角度均越界则不提供调整按钮。数值按未舍入的高度计算，结果保留一位小数。以上均为概念设计值，未计灯体遮挡和光学损耗，无实测照度数据。</p>
+<p id="how">拖动灯头、轻触侧视图或滑动角度条。聚焦滑块后按方向键每次调整 1°，Home 和 End 直达两端。复制配置后，把从 # 开始的片段加到另一份相同页面的地址末尾，替换原有片段并回车即可复现。分享内容不含本机路径。</p>
+</details></main></div>
+<footer><div class="wrap"><b>FOLD / 01</b><span>概念产品演示 · 尺寸与光斑仅供示意</span><a href="#top" data-go="top">回到顶部 ↑</a></div></footer>
+<div role="status" id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+const finishes={
+ graphite:['#565754','#92938b','#50514d','#30312f','#141514'],
+ sage:['#acb29c','#d1d6bc','#989e84','#788065','#424a38'],
+ clay:['#db7248','#fba979','#cd5b35','#b04926','#702511']
+};
+let space=50,angle=60,finish='graphite',pointer=null,timer;
+function values(a){
+ const t=a*Math.PI/180,p=40*Math.cos(t),h=14+40*Math.sin(t),w=20+.56*h;
+ return {p,h,w,x:185+8*p,y:516-8*(h+2)};
+}
+function attrs(id,obj){for(const [prop,val] of Object.entries(obj)) $(id).setAttribute(prop,val)}
+const fixed=n=>n.toFixed(1);
+const frag=()=>'#angle='+angle+'&finish='+finish+'&desk='+space;
+function sync(){
+ if(location.hash!==frag()){
+   try{history.replaceState(null,'',frag())}
+   catch{location.replace(frag())}
+ }
+}
+function right(a){const {p,w}=values(a);return p+12+w/2}
+function checkDesk(){
+ const {p,w}=values(angle);
+ const over=right(angle)-space;
+ $('desk').value=space;
+ $('deskVal').textContent=space+' cm';
+ $('desk').setAttribute('aria-valuetext',space+' 厘米');
+ $('edge').style.left=$('reach').style.width=space/90*100+'%';
+ const left=Math.max(0,p+12-w/2);
+ $('lightBand').style.left=left/90*100+'%';
+ $('lightBand').style.width=(right(angle)-left)/90*100+'%';
+ const distance=Math.abs(over)<.05?'不足 0.1':fixed(Math.abs(over));
+ $('result').textContent=(over>0?'超出桌边 ':'距桌边还剩 ')+distance+' cm';
+ const btn=$('adjust');
+ btn.hidden=over<=0;
+ if(over>0){
+   const fits=Array.from({length:91},(_,i)=>i).filter(i=>right(i)<=space);
+   if(!fits.length){
+     btn.hidden=true;
+     $('result').textContent+=' · 各角度均越界';return
+   }
+   const nearest=fits.sort((a,b)=>Math.abs(a-angle)-Math.abs(b-angle)||a-b)[0];
+   btn.dataset.target=nearest;btn.textContent='调至 '+nearest+'° · 收回光斑';
+ }
+}
+$('desk').oninput=e=>{space=Number(e.target.value);paint()};
+$('adjust').onclick=e=>{angle=Number(e.currentTarget.dataset.target);paint();$('angle').focus({preventScroll:true});$('controls').scrollIntoView({block:'center'})};
+function paint(save=true){
+ checkDesk();
+ if(save)sync();
+ $('fallback').hidden=true;
+ const {p,h,w,x,y}=values(angle);
+ ['rim','shine','tone','body','dark'].forEach((key,i)=>document.documentElement.style.setProperty('--'+key,finishes[finish][i]));
+ attrs('arm',{transform:'translate(185 388) rotate('+(-angle)+')'});
+ attrs('head',{transform:'translate('+x+' '+y+')'});
+ attrs('cone',{d:'M'+(x+16)+' '+(y+16)+'h160L'+(x+96+4*w)+' 516H'+(x+96-4*w)+'Z'});
+ attrs('poolShape',{cx:x+96,rx:4*w,ry:4*w*.16});
+ attrs('measure',{d:'M185 427H'+x+'M185 420V434M'+x+' 420V434'});
+ attrs('dist',{x:x+13});
+ $('dist').textContent=fixed(p)+' cm';
+ $('angle').value=angle;
+ $('angleVal').textContent=angle+'°';
+ $('angle').setAttribute('aria-valuetext',angle+' 度');
+ $('projection').textContent=fixed(p);$('height').textContent=fixed(h);$('width').textContent=fixed(w);
+ all('[data-finish]').forEach(b=>{
+  const selected=b.dataset.finish===finish;
+  b.setAttribute('aria-pressed',selected);
+  if(selected)$('finishName').textContent=b.getAttribute('aria-label')
+ });
+ all('[data-a]').forEach(b=>{
+  const active=Number(b.dataset.a)===angle;
+  b.setAttribute('aria-pressed',active);
+  if(b.closest('.card'))b.closest('.card').classList.toggle('active',active)
+ });
+}
+function restore(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ const a=params.get('angle'),f=params.get('finish');
+ const d=params.get('desk');
+ space=/^[0-9]{2}$/.test(d)&&+d>=36&&+d<=88?+d:50;
+ angle=/^(?:[0-9]|[1-8][0-9]|90)$/.test(a)?Number(a):60;
+ finish=Object.hasOwn(finishes,f)?f:'graphite';
+ paint()
+}
+function go(id){
+ if(id==='top'){window.scrollTo(0,0);$('home').focus({preventScroll:true})}
+ else{const el=$(id);el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({block:id==='controls'?'center':'start'})}
+}
+for(let i=0;i<=90;i+=5){
+ const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+ line.setAttribute('transform','translate(185 388) rotate('+(-i)+')');
+ line.setAttribute('d','M327 0h'+(i%15===0?13:5));$('ticks').append(line)
+}
+for(const [a,label] of [[0,'低位近读'],[60,'日常书写'],[90,'高位铺光']]){
+ const {p,h,w,x,y}=values(a);
+ const card=document.createElement('article');card.className='card';
+ card.innerHTML='<h3>'+label+'<em>'+a+'°</em></h3>'+
+ '<svg viewBox="0 0 740 560" aria-hidden="true">'+
+ '<path d="M'+(x+16)+' '+(y+16)+'h160L'+(x+96+4*w)+' 516H'+(x+96-4*w)+'Z" fill="#fff7c9"/>'+
+ '<ellipse cx="'+(x+96)+'" cy="516" rx="'+(4*w)+'" ry="15" fill="#f6d68a"/>'+
+ '<path d="M113 507H257 M185 507V388L'+x+' '+y+'h178" fill="none" stroke="var(--body)" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>'+
+ '<circle cx="185" cy="388" r="16" fill="#f1521f"/><circle cx="'+x+'" cy="'+y+'" r="16" fill="#f1521f"/></svg>'+
+ '<dl>'+[['水平投影',p],['光源高度',h],['光斑宽度',w]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+fixed(v)+' cm</dd></div>').join('')+'</dl>'+
+ '<button data-a="'+a+'">试试 '+a+'°　↗</button>';
+ document.querySelector('.cards').append(card)
+}
+$('angle').addEventListener('input',e=>{angle=Number(e.target.value);paint()});
+all('[data-finish]').forEach(b=>b.onclick=()=>{finish=b.dataset.finish;paint()});
+all('[data-a]').forEach(b=>b.onclick=()=>{
+ angle=Number(b.dataset.a);paint();
+ if(b.closest('.card')){$('angle').focus({preventScroll:true});document.querySelector('.hero').scrollIntoView({block:'start'})}
+});
+all('[data-go],#home').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go||'top')});
+const scene=$('scene');
+let grip=0;
+function move(e){
+ if(e.pointerId!==pointer)return;
+ const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(scene.getScreenCTM().inverse());
+ const dx=pos.x-185-grip,dy=388-pos.y;
+ if(Math.hypot(dx,dy)<35||dx<0&&dy<0)return;
+ const a=Math.min(90,Math.max(0,Math.round(Math.atan2(dy,dx)*180/Math.PI)));
+ if(angle!==a){angle=a;paint(false)}
+}
+scene.onpointerdown=e=>{
+ if(pointer!==null||e.button!==0)return;
+ const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(scene.getScreenCTM().inverse());
+ const tip=values(angle);
+ grip=(Math.abs(pos.y-tip.y)<18&&pos.x-tip.x>24&&pos.x-tip.x<190)?pos.x-tip.x:0;
+ pointer=e.pointerId;scene.setPointerCapture(pointer);move(e)
+};
+scene.onpointermove=move;
+scene.onlostpointercapture=scene.onpointercancel=scene.onpointerup=e=>{
+ if(pointer===e.pointerId){pointer=null;sync()}
+};
+window.addEventListener('hashchange',restore);
+$('share').onclick=async()=>{
+ const s=frag();clearTimeout(timer);
+ try{await navigator.clipboard.writeText(s);$('toast').textContent='已复制配置片段 · 粘贴到页面地址末尾'}
+ catch{$('fallback').hidden=false;$('fallback').value=s;$('fallback').select();$('toast').textContent='请手动复制选中的配置片段'}
+ timer=setTimeout(()=>$('toast').textContent='',2800);
+};
+restore();
+
+</script></body></html>
