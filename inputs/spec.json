@@ -1,0 +1,87 @@
+{
+  "model": "折光 01",
+  "units": {
+    "distance": "cm",
+    "angle": "degree"
+  },
+  "arm": {
+    "length": 40,
+    "baseDiameter": 18,
+    "hingeHeight": 16,
+    "angle": {
+      "min": 0,
+      "max": 90,
+      "step": 1,
+      "initial": 60,
+      "presets": [
+        0,
+        30,
+        45,
+        60,
+        90
+      ]
+    }
+  },
+  "head": {
+    "horizontal": true,
+    "lightLength": 20,
+    "centerOffsetRight": 12,
+    "emitterBelowJoint": 2,
+    "spreadPerSide": 0.28
+  },
+  "desk": {
+    "min": 36,
+    "max": 88,
+    "step": 1,
+    "initial": 50,
+    "chartExtent": [
+      0,
+      90
+    ]
+  },
+  "drawing": {
+    "viewBox": [
+      0,
+      0,
+      740,
+      560
+    ],
+    "unitsPerCentimetre": 8,
+    "hinge": [
+      185,
+      388
+    ],
+    "desktopY": 516
+  },
+  "finishes": [
+    {
+      "id": "graphite",
+      "name": "石墨黑",
+      "body": "#30312f"
+    },
+    {
+      "id": "sage",
+      "name": "灰橄榄",
+      "body": "#788065"
+    },
+    {
+      "id": "clay",
+      "name": "赤陶红",
+      "body": "#b04926"
+    }
+  ],
+  "comparison": [
+    {
+      "degrees": 0,
+      "caption": "低位近读"
+    },
+    {
+      "degrees": 60,
+      "caption": "日常书写"
+    },
+    {
+      "degrees": 90,
+      "caption": "高位铺光"
+    }
+  ]
+}
