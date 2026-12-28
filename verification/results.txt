@@ -1,0 +1,6 @@
+Windows 10 Python 3.11.9 Playwright 1.66.0 Chrome 159.0.8154.113
+390x844: touch drag 90 -> 30, keys, presets, finishes, reload, mock clipboard, fallback, bad hash, cards PASS
+390x844: 91 angles, fixed pivot, rigid linkage, 728 desk cases, no network/page errors PASS
+1280x830: mouse drag 90 -> 30, keys, presets, finishes, reload, mock clipboard, fallback, bad hash, cards PASS
+1280x830: 91 angles, fixed pivot, rigid linkage, 728 desk cases, no network/page errors PASS
+13 widths 320..1920: horizontal fit, ID uniqueness, key region separation, motion preference PASS
